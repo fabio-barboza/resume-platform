@@ -35,6 +35,7 @@ uv run python -m resume_agent            # API numa thread + REPL do agente no t
 
 uv run pytest                            # evals pulados por padrão (addopts -m "not eval")
 uv run pytest -m eval                    # evals de verdade: chamam LLM e embeddings
+EVAL_METRICS_PATH=m.jsonl uv run pytest -m eval   # + JSONL por turno (tests/eval_metrics.py)
 uv run pytest tests/test_guardrails.py::test_x -k nome   # um teste só
 uv run ruff check . && uv run ruff format .
 
@@ -265,6 +266,14 @@ aborta a suíte se o alvo coincidir com o banco da aplicação. `storage.store`/
 por fixture autouse — nenhum teste precisa de MinIO. Evals (`test_retrieval_eval.py`,
 `test_agent_multiturn_eval.py`) ficam atrás do marcador `eval` porque custam tokens e não são
 determinísticos; foi o eval multi-turno que descobriu o defeito de busca por nome.
+
+Passou/falhou não separa modelos: um eval que passa pode ter passado só depois de o guardrail
+de grounding barrar a primeira resposta. `tests/eval_metrics.py` (fixture autouse + hooks,
+registrados pelo `conftest.py`) envolve o `agent.invoke` dos testes `eval` e conta por turno
+ferramentas, intervenções do grounding (a `HumanMessage` com `grounding_retry` fica no
+histórico), desistências e tokens; o resumo sai no fim do pytest e, com `EVAL_METRICS_PATH`,
+cada turno vira uma linha JSON. Comparando modelos, intervenção do grounding num teste que
+passou é o sinal a olhar.
 
 `TestJobPostingToChart` é o fluxo do usuário de verdade: anúncio de vaga colado inteiro no primeiro
 turno, "faça um gráfico de pizza da aderência de cada um" no segundo, mesma `thread_id`. Cobre o

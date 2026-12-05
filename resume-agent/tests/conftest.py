@@ -194,3 +194,13 @@ def populated_database(test_database):
         f"esperava {len(pdfs)} currículos ingeridos, vieram {len(records)}"
     )
     return records
+
+
+# Métricas por turno dos evals (ferramentas, intervenções do grounding, tokens):
+# hooks e fixture autouse moram em `eval_metrics.py` e entram no pytest por
+# estarem no namespace deste conftest.
+from eval_metrics import (  # noqa: F401
+    eval_metrics_recorder,
+    pytest_runtest_makereport,
+    pytest_terminal_summary,
+)
