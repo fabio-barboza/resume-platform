@@ -323,7 +323,9 @@ def generic_list_items(answer: str) -> list[str]:
     real = _real_name_tokens()
     generic = []
     for _, title in LIST_ITEM.findall(answer):
-        words = {_fold(word) for word in title.split()}
+        # Por palavra, não por espaço: em "**2. Larissa Moura** (email)" o
+        # negrito fecha no meio da linha e o `split()` deixava "Moura**".
+        words = {_fold(word) for word in re.findall(r"\w+", title)}
         if not any(len(words & name) >= 2 for name in real):
             generic.append(title)
     return generic
